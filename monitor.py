@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import time
 import requests
 
 ORIGEM = "GRU"
@@ -31,6 +32,23 @@ def enviar_telegram(mensagem: str) -> None:
   resp.raise_for_status()
 
 
+def consultar_serpapi(params: dict, tentativas: int = 3) -> dict:
+  """Faz a requisição na SerpApi com timeout maior e tentativas automáticas."""
+  ultimo_erro = None
+  for tentativa in range(1, tentativas + 1):
+    try:
+      resp = requests.get(
+          "https://serpapi.com/search.json", params=params, timeout=60
+      )
+      resp.raise_for_status()
+      return resp.json()
+    except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+      ultimo_erro = e
+      if tentativa < tentativas:
+        time.sleep(5)
+  raise ultimo_erro
+
+
 def buscar_onde_comprar(
     base_params: dict, voo: dict, link_padrao: str, cia_padrao: str
 ) -> tuple[str, str]:
@@ -38,50 +56,44 @@ def buscar_onde_comprar(
   try:
     booking_token = voo.get("booking_token")
     if not booking_token and voo.get("departure_token"):
-      r_volta = requests.get(
-          "https://serpapi.com/search.json",
-          params={**base_params, "departure_token": voo["departure_token"]},
-          timeout=30,
+      dados_volta = consultar_serpapi(
+          {**base_params, "departure_token": voo["departure_token"]},
+          tentativas=2,
       )
-      if r_volta.ok:
-        voos_volta = (
-            r_volta.json().get("best_flights")
-            or r_volta.json().get("other_flights")
-            or []
+      voos_volta = (
+          dados_volta.get("best_flights")
+          or dados_volta.get("other_flights")
+          or []
+      )
+      if voos_volta:
+        melhor_volta = min(
+            voos_volta, key=lambda v: v.get("price", float("inf"))
         )
-        if voos_volta:
-          melhor_volta = min(
-              voos_volta, key=lambda v: v.get("price", float("inf"))
-          )
-          booking_token = melhor_volta.get("booking_token")
+        booking_token = melhor_volta.get("booking_token")
 
     if booking_token:
-      r_compra = requests.get(
-          "https://serpapi.com/search.json",
-          params={**base_params, "booking_token": booking_token},
-          timeout=30,
+      dados_compra = consultar_serpapi(
+          {**base_params, "booking_token": booking_token},
+          tentativas=2,
       )
-      if r_compra.ok:
-        opcoes = r_compra.json().get("booking_options", [])
-        if opcoes:
-          melhor_opcao = min(
-              opcoes,
-              key=lambda o: o.get("together", o.get("departing", {})).get(
-                  "price", float("inf")
-              ),
-          )
-          detalhe = melhor_opcao.get(
-              "together", melhor_opcao.get("departing", {})
-          )
-          local = detalhe.get("book_with") or cia_padrao
-          url_compra = detalhe.get("booking_request", {}).get(
-              "url", link_padrao
-          )
-          return local, url_compra
+      opcoes = dados_compra.get("booking_options", [])
+      if opcoes:
+        melhor_opcao = min(
+            opcoes,
+            key=lambda o: o.get("together", o.get("departing", {})).get(
+                "price", float("inf")
+            ),
+        )
+        detalhe = melhor_opcao.get(
+            "together", melhor_opcao.get("departing", {})
+        )
+        local = detalhe.get("book_with") or cia_padrao
+        url_compra = detalhe.get("booking_request", {}).get("url", link_padrao)
+        return local, url_compra
   except Exception:
     pass
 
-  return f"{cia_padrao} (ver opções no Google Flights)", link_padrao
+  return f"{cia_padrao} / Google Flights", link_padrao
 
 
 def carregar_ultimo_preco() -> float | None:
@@ -113,11 +125,11 @@ def main() -> None:
       "api_key": api_key,
   }
 
-  resp = requests.get(
-      "https://serpapi.com/search.json", params=params, timeout=30
-  )
-  resp.raise_for_status()
-  dados = resp.json()
+  try:
+    dados = consultar_serpapi(params, tentativas=3)
+  except Exception:
+    print("SerpApi demorou a responder após 3 tentativas. Tentará novamente no próximo horário.")
+    return
 
   link_google_flights = dados.get("search_metadata", {}).get(
       "google_flights_url",
@@ -145,7 +157,6 @@ def main() -> None:
   ultimo = carregar_ultimo_preco()
   salvar_ultimo_preco(preco)
 
-  # Só gasta créditos extras se o preço caiu ou atingiu o alvo
   caiu_preco = (ultimo is not None and preco < ultimo) or (preco <= PRECO_ALVO)
   if caiu_preco:
     local_compra, link_compra = buscar_onde_comprar(
