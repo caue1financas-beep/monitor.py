@@ -15,8 +15,8 @@ ARQUIVO_ESTADO = Path("ultimo_preco.json")
 
 
 def enviar_telegram(mensagem: str) -> None:
-  token = os.environ["TELEGRAM_BOT_TOKEN"]
-  chat_id = os.environ.get("TELEGRAM_CHAT_ID", TELEGRAM_CHAT_ID_PADRAO)
+  token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+  chat_id = os.environ.get("TELEGRAM_CHAT_ID", TELEGRAM_CHAT_ID_PADRAO).strip()
   url = f"https://api.telegram.org/bot{token}/sendMessage"
   resp = requests.post(
       url,
@@ -27,7 +27,7 @@ def enviar_telegram(mensagem: str) -> None:
 
 
 def buscar_menor_preco() -> dict | None:
-  api_key = os.environ["SERPAPI_KEY"]
+  api_key = os.environ["SERPAPI_KEY"].strip()
   params = {
       "engine": "google_flights",
       "departure_id": ORIGEM,
