@@ -1,11 +1,11 @@
 name: Monitor Passagens GRU-SCL
 
 on:
+  workflow_dispatch:
   schedule:
-    - cron: "0 11 * * *"  # 08:00 BRT (UTC-3)
-    - cron: "0 15 * * *"  # 12:00 BRT (UTC-3)
-    - cron: "0 23 * * *"  # 20:00 BRT (UTC-3)
-  workflow_dispatch:       # permite testar manualmente na aba Actions
+    - cron: '15 9 * * *'   # 06:15 BRT
+    - cron: '15 15 * * *'  # 12:15 BRT
+    - cron: '15 23 * * *'  # 20:15 BRT
 
 permissions:
   contents: write          # necessário para salvar o ultimo_preco.json
