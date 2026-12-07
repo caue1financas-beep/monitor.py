@@ -3,13 +3,13 @@ import os
 from pathlib import Path
 import requests
 
-ORIGEM = "GRU"  # ou "SAO" para considerar todos os aeroportos de SP
-DESTINO = "SCL"  # Santiago, Chile
+ORIGEM = "GRU"
+DESTINO = "SCL"
 DATA_IDA = "2027-08-10"
 DATA_VOLTA = "2027-08-16"
 ADULTOS = 2
-CRIANCAS = 1  # criança de 8 anos (tarifa infantil padrão: 2 a 11 anos)
-PRECO_ALVO = 5400.0  # valor total alvo para os 3 passageiros (em BRL)
+CRIANCAS = 1
+PRECO_ALVO = 5400.0
 TELEGRAM_CHAT_ID_PADRAO = "9111219410"
 ARQUIVO_ESTADO = Path("ultimo_preco.json")
 
@@ -31,28 +31,22 @@ def enviar_telegram(mensagem: str) -> None:
   resp.raise_for_status()
 
 
-def buscar_opcoes_compra(
-    api_key: str,
-    base_params: dict,
-    voo: dict,
-    link_padrao: str,
-    cia_padrao: str,
+def buscar_onde_comprar(
+    base_params: dict, voo: dict, link_padrao: str, cia_padrao: str
 ) -> tuple[str, str]:
-  """Busca o local mais barato para compra e o link direto via booking_token/departure_token."""
+  """Só consome créditos extras quando o preço cai ou atinge o alvo."""
   try:
     booking_token = voo.get("booking_token")
-
-    # Em voos de ida e volta, a primeira busca costuma trazer o departure_token
     if not booking_token and voo.get("departure_token"):
-      params_volta = {**base_params, "departure_token": voo["departure_token"]}
       r_volta = requests.get(
-          "https://serpapi.com/search.json", params=params_volta, timeout=30
+          "https://serpapi.com/search.json",
+          params={**base_params, "departure_token": voo["departure_token"]},
+          timeout=30,
       )
       if r_volta.ok:
-        dados_volta = r_volta.json()
         voos_volta = (
-            dados_volta.get("best_flights")
-            or dados_volta.get("other_flights")
+            r_volta.json().get("best_flights")
+            or r_volta.json().get("other_flights")
             or []
         )
         if voos_volta:
@@ -62,15 +56,14 @@ def buscar_opcoes_compra(
           booking_token = melhor_volta.get("booking_token")
 
     if booking_token:
-      params_compra = {**base_params, "booking_token": booking_token}
       r_compra = requests.get(
-          "https://serpapi.com/search.json", params=params_compra, timeout=30
+          "https://serpapi.com/search.json",
+          params={**base_params, "booking_token": booking_token},
+          timeout=30,
       )
       if r_compra.ok:
-        dados_compra = r_compra.json()
-        opcoes = dados_compra.get("booking_options", [])
+        opcoes = r_compra.json().get("booking_options", [])
         if opcoes:
-          # Pega a opção de menor preço (cada item tem 'together' ou 'departing')
           melhor_opcao = min(
               opcoes,
               key=lambda o: o.get("together", o.get("departing", {})).get(
@@ -81,72 +74,14 @@ def buscar_opcoes_compra(
               "together", melhor_opcao.get("departing", {})
           )
           local = detalhe.get("book_with") or cia_padrao
-          req_compra = detalhe.get("booking_request", {})
-          url_compra = req_compra.get("url") or link_padrao
+          url_compra = detalhe.get("booking_request", {}).get(
+              "url", link_padrao
+          )
           return local, url_compra
   except Exception:
     pass
 
-  return f"{cia_padrao} / Google Flights", link_padrao
-
-
-def buscar_menor_preco() -> dict | None:
-  api_key = os.environ["SERPAPI_KEY"].strip()
-  params = {
-      "engine": "google_flights",
-      "departure_id": ORIGEM,
-      "arrival_id": DESTINO,
-      "outbound_date": DATA_IDA,
-      "return_date": DATA_VOLTA,
-      "type": "1",  # 1 = Ida e volta
-      "currency": "BRL",
-      "hl": "pt",
-      "gl": "br",
-      "adults": ADULTOS,
-      "children": CRIANCAS,
-      "api_key": api_key,
-  }
-  resp = requests.get(
-      "https://serpapi.com/search.json", params=params, timeout=30
-  )
-  resp.raise_for_status()
-  dados = resp.json()
-
-  link_google_flights = dados.get("search_metadata", {}).get(
-      "google_flights_url",
-      f"https://www.google.com/travel/flights?q=Flights%20to%20{DESTINO}%20from%20{ORIGEM}%20on%20{DATA_IDA}%20through%20{DATA_VOLTA}",
-  )
-
-  # Junta best_flights e other_flights para não perder nenhuma tarifa menor
-  todos_voos = (dados.get("best_flights") or []) + (
-      dados.get("other_flights") or []
-  )
-  voos_com_preco = [v for v in todos_voos if "price" in v]
-
-  if not voos_com_preco:
-    return None
-
-  melhor = min(voos_com_preco, key=lambda v: float(v["price"]))
-  trechos = melhor.get("flights", [])
-  cia = trechos[0].get("airline", "Companhia não informada") if trechos else ""
-  escalas = max(0, len(trechos) - 1)
-
-  local_compra, link_compra = buscar_opcoes_compra(
-      api_key=api_key,
-      base_params=params,
-      voo=melhor,
-      link_padrao=link_google_flights,
-      cia_padrao=cia,
-  )
-
-  return {
-      "preco": float(melhor["price"]),
-      "cia": cia,
-      "escalas": escalas,
-      "local_compra": local_compra,
-      "link_compra": link_compra,
-      "link_busca": link_google_flights,
-  }
+  return f"{cia_padrao} (ver opções no Google Flights)", link_padrao
 
 
 def carregar_ultimo_preco() -> float | None:
@@ -162,17 +97,63 @@ def salvar_ultimo_preco(preco: float) -> None:
 
 
 def main() -> None:
-  resultado = buscar_menor_preco()
-  if not resultado:
+  api_key = os.environ["SERPAPI_KEY"].strip()
+  params = {
+      "engine": "google_flights",
+      "departure_id": ORIGEM,
+      "arrival_id": DESTINO,
+      "outbound_date": DATA_IDA,
+      "return_date": DATA_VOLTA,
+      "type": "1",
+      "currency": "BRL",
+      "hl": "pt",
+      "gl": "br",
+      "adults": ADULTOS,
+      "children": CRIANCAS,
+      "api_key": api_key,
+  }
+
+  resp = requests.get(
+      "https://serpapi.com/search.json", params=params, timeout=30
+  )
+  resp.raise_for_status()
+  dados = resp.json()
+
+  link_google_flights = dados.get("search_metadata", {}).get(
+      "google_flights_url",
+      f"https://www.google.com/travel/flights?q=Flights%20to%20{DESTINO}%20from%20{ORIGEM}%20on%20{DATA_IDA}%20through%20{DATA_VOLTA}",
+  )
+
+  todos_voos = (dados.get("best_flights") or []) + (
+      dados.get("other_flights") or []
+  )
+  voos_com_preco = [v for v in todos_voos if "price" in v]
+
+  if not voos_com_preco:
     enviar_telegram(
         f"⚠️ Não encontrei voos para <b>{ORIGEM} → {DESTINO}</b> ({DATA_IDA} a"
         f" {DATA_VOLTA})."
     )
     return
 
-  preco = resultado["preco"]
+  melhor = min(voos_com_preco, key=lambda v: float(v["price"]))
+  preco = float(melhor["price"])
+  trechos = melhor.get("flights", [])
+  cia = trechos[0].get("airline", "Companhia não informada") if trechos else ""
+  escalas = max(0, len(trechos) - 1)
+
   ultimo = carregar_ultimo_preco()
   salvar_ultimo_preco(preco)
+
+  # Só gasta créditos extras se o preço caiu ou atingiu o alvo
+  caiu_preco = (ultimo is not None and preco < ultimo) or (preco <= PRECO_ALVO)
+  if caiu_preco:
+    local_compra, link_compra = buscar_onde_comprar(
+        params, melhor, link_google_flights, cia
+    )
+  else:
+    local_compra = f"{cia} / Google Flights"
+    link_compra = link_google_flights
 
   variacao = ""
   if ultimo is not None:
@@ -182,11 +163,7 @@ def main() -> None:
     elif diff > 0:
       variacao = f"\n📈 Subiu R$ {diff:,.2f} desde a última busca."
 
-  texto_escalas = (
-      "Direto"
-      if resultado["escalas"] == 0
-      else f"{resultado['escalas']} parada(s)"
-  )
+  texto_escalas = "Direto" if escalas == 0 else f"{escalas} parada(s)"
   status_alvo = (
       "\n🔥 <b>Abaixo do seu preço-alvo!</b>" if preco <= PRECO_ALVO else ""
   )
@@ -196,12 +173,11 @@ def main() -> None:
       f"👨‍👩‍👧 Passageiros: <b>{ADULTOS} adultos + {CRIANCAS} criança (8 anos)</b>\n"
       f"📅 Ida: <b>10/08/2027</b> | Volta: <b>16/08/2027</b>\n"
       f"💰 Menor preço total: <b>R$ {preco:,.2f}</b>\n"
-      f"🏢 Companhia: {resultado['cia']} ({texto_escalas})\n"
-      f"🛒 Onde comprar: <b>{resultado['local_compra']}</b>"
+      f"🏢 Companhia: {cia} ({texto_escalas})\n"
+      f"🛒 Onde comprar: <b>{local_compra}</b>"
       f"{variacao}"
       f"{status_alvo}\n\n"
-      f"🔗 <a href=\"{resultado['link_compra']}\">Ir direto para a compra</a>\n"
-      f"🔎 <a href=\"{resultado['link_busca']}\">Ver todas as opções no Google Flights</a>"
+      f'🔗 <a href="{link_compra}">Abrir oferta / Comprar passagem</a>'
   )
   enviar_telegram(mensagem)
 
