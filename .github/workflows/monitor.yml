@@ -1,0 +1,41 @@
+name: Monitor Passagens GRU-SCL
+
+on:
+  schedule:
+    - cron: "0 11 * * *"  # 08:00 BRT (UTC-3)
+    - cron: "0 15 * * *"  # 12:00 BRT (UTC-3)
+    - cron: "0 23 * * *"  # 20:00 BRT (UTC-3)
+  workflow_dispatch:       # permite testar manualmente na aba Actions
+
+permissions:
+  contents: write          # necessário para salvar o ultimo_preco.json
+
+jobs:
+  checar-precos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install requests
+
+      - name: Rodar monitor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python monitor.py
+
+      - name: Salvar último preço no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ultimo_preco.json
+          git diff --staged --quiet || git commit -m "Atualiza ultimo_preco.json"
+          git push
