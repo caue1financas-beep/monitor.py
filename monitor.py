@@ -3,22 +3,21 @@ import json
 import os
 from pathlib import Path
 import time
+from urllib.parse import quote
 import requests
 
 # --- CONFIGURAÇÕES OTIMIZADAS PARA PLANO GRATUITO (250 buscas/mês) ---
-# Busca GRU e CGH juntos na mesma requisição (economiza 50% dos créditos!)
 ORIGENS_BUSCA = "GRU,CGH"
 DESTINO = "SCL"
 
 # 3 idas x 2 voltas = 6 buscas/dia (~186 buscas/mês, sobram 64 créditos de margem)
-# Todas garantem os dias 14 e 15/08/2027 inteiros em Santiago
 DATAS_IDA = ["2027-08-11", "2027-08-12", "2027-08-13"]
 DATAS_VOLTA = ["2027-08-16", "2027-08-17"]
 
 ADULTOS = 2
 CRIANCAS = 1
 IDADE_CRIANCAS = "8"
-BAGAGEM_MAO = 1  # 1 = considera bagagem de mão no preço final
+BAGAGEM_MAO = 1
 PRECO_ALVO = 5400.0
 
 TELEGRAM_CHAT_ID_PADRAO = "9111219410"
@@ -59,51 +58,20 @@ def consultar_serpapi(params: dict, tentativas: int = 3) -> dict:
   raise ultimo_erro
 
 
-def buscar_onde_comprar(
-    base_params: dict, voo: dict, link_padrao: str, cia_padrao: str
-) -> tuple[str, str]:
-  """Só consome créditos extras quando há queda real ou preço-alvo atingido."""
-  try:
-    booking_token = voo.get("booking_token")
-    if not booking_token and voo.get("departure_token"):
-      dados_volta = consultar_serpapi(
-          {**base_params, "departure_token": voo["departure_token"]},
-          tentativas=2,
-      )
-      voos_volta = (
-          dados_volta.get("best_flights")
-          or dados_volta.get("other_flights")
-          or []
-      )
-      if voos_volta:
-        melhor_volta = min(
-            voos_volta, key=lambda v: v.get("price", float("inf"))
-        )
-        booking_token = melhor_volta.get("booking_token")
-
-    if booking_token:
-      dados_compra = consultar_serpapi(
-          {**base_params, "booking_token": booking_token},
-          tentativas=2,
-      )
-      opcoes = dados_compra.get("booking_options", [])
-      if opcoes:
-        melhor_opcao = min(
-            opcoes,
-            key=lambda o: o.get("together", o.get("departing", {})).get(
-                "price", float("inf")
-            ),
-        )
-        detalhe = melhor_opcao.get(
-            "together", melhor_opcao.get("departing", {})
-        )
-        local = detalhe.get("book_with") or cia_padrao
-        url_compra = detalhe.get("booking_request", {}).get("url", link_padrao)
-        return local, url_compra
-  except Exception:
-    pass
-
-  return f"{cia_padrao} / Google Flights", link_padrao
+def gerar_link_google_flights(
+    origem: str,
+    destino: str,
+    ida: str,
+    volta: str,
+    apenas_direto: bool = False,
+) -> str:
+  """Gera um link clicável direto para o Google Flights sem erro 404."""
+  filtro_direto = " nonstop" if apenas_direto else ""
+  consulta = (
+      f"Flights to {destino} from {origem} on {ida} through"
+      f" {volta}{filtro_direto} for {ADULTOS} adults {CRIANCAS} child"
+  )
+  return f"https://www.google.com/travel/flights?q={quote(consulta)}&curr=BRL&hl=pt-BR"
 
 
 def carregar_historico() -> dict:
@@ -186,11 +154,6 @@ def main() -> None:
         print(f"Falha ao consultar {ida} a {volta}: {e}")
         continue
 
-      link_gf = dados.get("search_metadata", {}).get(
-          "google_flights_url",
-          f"https://www.google.com/travel/flights?q=Flights%20to%20{DESTINO}%20from%20SAO%20on%20{ida}%20through%20{volta}",
-      )
-
       todos_voos = (dados.get("best_flights") or []) + (
           dados.get("other_flights") or []
       )
@@ -199,7 +162,6 @@ def main() -> None:
       if not voos_validos:
         continue
 
-      # Agrupa resultados retornados por Aeroporto (GRU/CGH) e Tipo (Direto/Conexão)
       for origem_filtro in ["GRU", "CGH"]:
         voos_aeroporto = [
             v
@@ -260,9 +222,6 @@ def main() -> None:
               "cia": cia,
               "escalas": escalas,
               "tendencia": tendencia,
-              "voo_obj": melhor_voo,
-              "params": params,
-              "link_gf": link_gf,
           })
 
   salvar_historico(historico)
@@ -319,12 +278,13 @@ def main() -> None:
     )
     return
 
-  # 4. Busca onde comprar apenas quando há queda ou meta batida
-  local_compra, link_compra = buscar_onde_comprar(
-      campeao_geral["params"],
-      campeao_geral["voo_obj"],
-      campeao_geral["link_gf"],
-      campeao_geral["cia"],
+  # 4. Gera link funcional direto para o Google Flights (sem erro 404 e sem gastar créditos extras)
+  link_compra = gerar_link_google_flights(
+      origem=campeao_geral["origem"],
+      destino=DESTINO,
+      ida=campeao_geral["ida"],
+      volta=campeao_geral["volta"],
+      apenas_direto=(campeao_geral["categoria"] == "Direto"),
   )
 
   # 5. Formatação da mensagem
@@ -373,10 +333,10 @@ def main() -> None:
       f"💰 Total (3 pax): <b>R$ {campeao_geral['preco']:,.2f}</b>{diff_texto}\n"
       f"🏢 Cia: {campeao_geral['cia']} ({campeao_geral['categoria']})\n"
       f"📈 Tendência: {campeao_geral['tendencia']}\n"
-      f"🛒 Onde comprar: <b>{local_compra}</b>"
+      f"🛒 Onde comprar: <b>{campeao_geral['cia']} / Google Flights</b>"
       f"{status_alvo}\n"
       f"{bloco_comparativo}\n"
-      f'🔗 <a href="{link_compra}">Abrir oferta / Comprar passagem</a>'
+      f'🔗 <a href="{link_compra}">Abrir oferta no Google Flights</a>'
   )
 
   enviar_telegram(mensagem)
