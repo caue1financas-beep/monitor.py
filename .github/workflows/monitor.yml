@@ -1,14 +1,13 @@
-name: Monitor Passagens GRU-SCL
+name: Monitor Passagens SP-SCL
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '15 9 * * *'   # 06:15 BRT
-    - cron: '15 15 * * *'  # 12:15 BRT
-    - cron: '15 23 * * *'  # 20:15 BRT
+    # Roda 1x por dia às 09:00 UTC (06:00 BRT)
+    - cron: '0 9 * * *'
 
 permissions:
-  contents: write          # necessário para salvar o ultimo_preco.json
+  contents: write          # necessário para salvar o historico_precos.json
 
 jobs:
   checar-precos:
@@ -32,10 +31,10 @@ jobs:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python monitor.py
 
-      - name: Salvar último preço no repositório
+      - name: Salvar histórico de preços no repositório
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ultimo_preco.json
-          git diff --staged --quiet || git commit -m "Atualiza ultimo_preco.json"
+          git add historico_precos.json
+          git diff --staged --quiet || git commit -m "Atualiza historico_precos.json"
           git push
