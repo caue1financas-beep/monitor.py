@@ -23,6 +23,8 @@ def enviar_telegram(mensagem: str) -> None:
       json={"chat_id": chat_id, "text": mensagem, "parse_mode": "HTML"},
       timeout=20,
   )
+  if not resp.ok:
+    print("Erro detalhado do Telegram:", resp.text)
   resp.raise_for_status()
 
 
