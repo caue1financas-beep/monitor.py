@@ -10,6 +10,7 @@ DATA_VOLTA = "2027-08-16"
 ADULTOS = 2
 CRIANCAS = 1  # criança de 8 anos (tarifa infantil padrão: 2 a 11 anos)
 PRECO_ALVO = 5400.0  # valor total alvo para os 3 passageiros (em BRL)
+COMPANHIAS_EXCLUIDAS = "JA"  # JA = JetSMART
 TELEGRAM_CHAT_ID_PADRAO = "9111219410"
 ARQUIVO_ESTADO = Path("ultimo_preco.json")
 
@@ -20,11 +21,14 @@ def enviar_telegram(mensagem: str) -> None:
   url = f"https://api.telegram.org/bot{token}/sendMessage"
   resp = requests.post(
       url,
-      json={"chat_id": chat_id, "text": mensagem, "parse_mode": "HTML"},
+      json={
+          "chat_id": chat_id,
+          "text": mensagem,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": True,
+      },
       timeout=20,
   )
-  if not resp.ok:
-    print("Erro detalhado do Telegram:", resp.text)
   resp.raise_for_status()
 
 
@@ -36,11 +40,13 @@ def buscar_menor_preco() -> dict | None:
       "arrival_id": DESTINO,
       "outbound_date": DATA_IDA,
       "return_date": DATA_VOLTA,
+      "type": "1",  # 1 = Ida e volta (Round trip)
       "currency": "BRL",
       "hl": "pt",
       "gl": "br",
       "adults": ADULTOS,
       "children": CRIANCAS,
+      "exclude_airlines": COMPANHIAS_EXCLUIDAS,
       "api_key": api_key,
   }
   resp = requests.get(
@@ -49,11 +55,27 @@ def buscar_menor_preco() -> dict | None:
   resp.raise_for_status()
   dados = resp.json()
 
-  voos = dados.get("best_flights") or dados.get("other_flights") or []
-  if not voos:
+  link_google_flights = dados.get("search_metadata", {}).get(
+      "google_flights_url",
+      f"https://www.google.com/travel/flights?q=Flights%20to%20{DESTINO}%20from%20{ORIGEM}%20on%20{DATA_IDA}%20through%20{DATA_VOLTA}",
+  )
+
+  todos_voos = dados.get("best_flights") or dados.get("other_flights") or []
+
+  # Filtro extra de segurança para garantir que nenhuma operação JetSMART passe
+  voos_filtrados = [
+      v
+      for v in todos_voos
+      if not any(
+          "jetsmart" in trecho.get("airline", "").lower()
+          for trecho in v.get("flights", [])
+      )
+  ]
+
+  if not voos_filtrados:
     return None
 
-  melhor = min(voos, key=lambda v: v.get("price", float("inf")))
+  melhor = min(voos_filtrados, key=lambda v: v.get("price", float("inf")))
   trechos = melhor.get("flights", [])
   cia = trechos[0].get("airline", "Companhia não informada") if trechos else ""
   escalas = max(0, len(trechos) - 1)
@@ -62,6 +84,7 @@ def buscar_menor_preco() -> dict | None:
       "preco": float(melhor["price"]),
       "cia": cia,
       "escalas": escalas,
+      "link": link_google_flights,
   }
 
 
@@ -81,8 +104,8 @@ def main() -> None:
   resultado = buscar_menor_preco()
   if not resultado:
     enviar_telegram(
-        f"⚠️ Não encontrei voos para <b>{ORIGEM} → {DESTINO}</b> ({DATA_IDA} a"
-        f" {DATA_VOLTA})."
+        f"⚠️ Não encontrei voos (sem JetSMART) para <b>{ORIGEM} →"
+        f" {DESTINO}</b> ({DATA_IDA} a {DATA_VOLTA})."
     )
     return
 
@@ -108,13 +131,14 @@ def main() -> None:
   )
 
   mensagem = (
-      f"✈️ <b>Monitor SP → Chile</b>\n"
+      f"✈️ <b>Monitor SP → Chile (Ida e Volta)</b>\n"
       f"👨‍👩‍👧 Passageiros: <b>{ADULTOS} adultos + {CRIANCAS} criança (8 anos)</b>\n"
       f"📅 Ida: <b>10/08/2027</b> | Volta: <b>16/08/2027</b>\n"
       f"💰 Menor preço total: <b>R$ {preco:,.2f}</b>\n"
       f"🏢 Companhia: {resultado['cia']} ({texto_escalas})"
       f"{variacao}"
-      f"{status_alvo}"
+      f"{status_alvo}\n\n"
+      f"🔗 <a href=\"{resultado['link']}\">Ver e comprar no Google Flights</a>"
   )
   enviar_telegram(mensagem)
 
