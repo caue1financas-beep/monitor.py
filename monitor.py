@@ -251,34 +251,9 @@ def main() -> None:
   melhor_gru = min(voos_gru, key=lambda x: x["preco"]) if voos_gru else None
   melhor_cgh = min(voos_cgh, key=lambda x: x["preco"]) if voos_cgh else None
 
-  # 3. Filtro Anti-Spam
-  teve_queda_campeao = (
-      campeao_geral["ultimo_preco"] is not None
-      and campeao_geral["preco"] < campeao_geral["ultimo_preco"]
-  )
-  primeira_execucao = campeao_geral["ultimo_preco"] is None
   atingiu_alvo = campeao_geral["preco"] <= PRECO_ALVO
 
-  teve_queda_direto = (
-      melhor_direto is not None
-      and melhor_direto["ultimo_preco"] is not None
-      and melhor_direto["preco"] < melhor_direto["ultimo_preco"]
-  )
-
-  if not (
-      teve_queda_campeao
-      or primeira_execucao
-      or atingiu_alvo
-      or teve_queda_direto
-  ):
-    print(
-        f"[{agora_str}] Sem novidades. Menor preço: R$"
-        f" {campeao_geral['preco']:,.2f} | Créditos gastos hoje:"
-        f" {creditos_usados}"
-    )
-    return
-
-  # 4. Gera link funcional direto para o Google Flights (sem erro 404 e sem gastar créditos extras)
+  # 3. Gera link funcional direto para o Google Flights
   link_compra = gerar_link_google_flights(
       origem=campeao_geral["origem"],
       destino=DESTINO,
@@ -287,7 +262,7 @@ def main() -> None:
       apenas_direto=(campeao_geral["categoria"] == "Direto"),
   )
 
-  # 5. Formatação da mensagem
+  # 4. Formatação da mensagem com variação diária (queda, alta ou estabilidade)
   diff_texto = ""
   if campeao_geral["ultimo_preco"] is not None:
     diff = campeao_geral["preco"] - campeao_geral["ultimo_preco"]
@@ -296,6 +271,13 @@ def main() -> None:
           f" (📉 <b>-R$ {abs(diff):,.2f}</b> vs. última busca de R$"
           f" {campeao_geral['ultimo_preco']:,.2f})"
       )
+    elif diff > 0:
+      diff_texto = (
+          f" (📈 <b>+R$ {diff:,.2f}</b> vs. última busca de R$"
+          f" {campeao_geral['ultimo_preco']:,.2f})"
+      )
+    else:
+      diff_texto = " (➖ Mesmo valor da última busca)"
 
   status_alvo = (
       "\n🔥 <b>PREÇO-ALVO ATINGIDO!</b>"
@@ -321,12 +303,18 @@ def main() -> None:
     txt_cgh = f"R$ {melhor_cgh['preco']:,.2f}" if melhor_cgh else "N/D"
     bloco_comparativo += f"• <b>GRU vs CGH:</b> GRU {txt_gru} | CGH {txt_cgh}\n"
 
+  cabecalho = (
+      "🚨 <b>OFERTA ALVO: SP → Santiago (SCL)</b>"
+      if atingiu_alvo
+      else f"✈️ <b>Resumo Diário: SP → Santiago ({DESTINO})</b>"
+  )
+
   mensagem = (
-      f"✈️ <b>Alerta de Passagens: SP → Santiago ({DESTINO})</b>\n"
+      f"{cabecalho}\n"
       f"👨‍👩‍👧 <b>{ADULTOS} adultos + {CRIANCAS} criança ({IDADE_CRIANCAS} anos)</b>"
       " | 🧳 Bagagem de mão incl.\n"
       "✅ <i>Dias 14 e 15/08/2027 garantidos em Santiago</i>\n\n"
-      "🏆 <b>MELHOR OFERTA ENCONTRADA:</b>\n"
+      "🏆 <b>MELHOR OFERTA DO DIA:</b>\n"
       f"🛫 Aeroporto: <b>{campeao_geral['origem']} → {DESTINO}</b>\n"
       f"📅 Ida: <b>{formatar_data_br(campeao_geral['ida'])}</b> | Volta:"
       f" <b>{formatar_data_br(campeao_geral['volta'])}</b>\n"
@@ -340,6 +328,10 @@ def main() -> None:
   )
 
   enviar_telegram(mensagem)
+  print(
+      f"[{agora_str}] Resumo enviado! Menor preço: R$"
+      f" {campeao_geral['preco']:,.2f} | Créditos usados: {creditos_usados}"
+  )
 
 
 if __name__ == "__main__":
