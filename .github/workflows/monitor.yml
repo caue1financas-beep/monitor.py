@@ -3,8 +3,8 @@ name: Monitor Passagens SP-SCL
 on:
   workflow_dispatch:
   schedule:
-    # Teste: roda às 12:15 UTC (09:15 BRT)
-    - cron: '15 12 * * *'
+    # Roda todos os dias às 09:00 UTC (06:00 BRT)
+    - cron: '0 9 * * *'
 
 permissions:
   contents: write          # necessário para salvar o historico_precos.json
