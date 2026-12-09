@@ -35,6 +35,12 @@
       "preco": 7213.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7213.0,
+      "cia": "LATAM",
+      "escalas": 0
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -73,6 +79,12 @@
       "preco": 7378.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7378.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -108,6 +120,12 @@
     },
     {
       "data_coleta": "2026-12-09 11:45",
+      "preco": 9122.0,
+      "cia": "LATAM",
+      "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
       "preco": 9122.0,
       "cia": "LATAM",
       "escalas": 1
@@ -167,6 +185,12 @@
       "preco": 7047.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7047.0,
+      "cia": "LATAM",
+      "escalas": 0
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -220,6 +244,12 @@
     },
     {
       "data_coleta": "2026-12-09 11:45",
+      "preco": 7213.0,
+      "cia": "LATAM",
+      "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
       "preco": 7213.0,
       "cia": "LATAM",
       "escalas": 1
@@ -279,6 +309,12 @@
       "preco": 9832.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 9832.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Direto": [
@@ -303,6 +339,12 @@
     {
       "data_coleta": "2026-12-08 23:29",
       "preco": 7222.0,
+      "cia": "LATAM",
+      "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7348.0,
       "cia": "LATAM",
       "escalas": 0
     }
@@ -331,6 +373,12 @@
       "preco": 7089.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7213.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -355,6 +403,12 @@
     {
       "data_coleta": "2026-12-08 23:29",
       "preco": 8973.0,
+      "cia": "LATAM",
+      "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 9122.0,
       "cia": "LATAM",
       "escalas": 1
     }
@@ -398,6 +452,12 @@
     },
     {
       "data_coleta": "2026-12-09 11:45",
+      "preco": 7348.0,
+      "cia": "LATAM",
+      "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
       "preco": 7348.0,
       "cia": "LATAM",
       "escalas": 0
@@ -445,6 +505,12 @@
       "preco": 7047.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7047.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-17_Conexão": [
@@ -489,6 +555,12 @@
       "preco": 9832.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 9832.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-16_Direto": [
@@ -507,6 +579,12 @@
     {
       "data_coleta": "2026-12-08 14:13",
       "preco": 7222.0,
+      "cia": "LATAM",
+      "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7348.0,
       "cia": "LATAM",
       "escalas": 0
     }
@@ -529,6 +607,12 @@
       "preco": 7089.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7213.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-16_Conexão": [
@@ -547,6 +631,12 @@
     {
       "data_coleta": "2026-12-08 14:13",
       "preco": 9450.0,
+      "cia": "LATAM",
+      "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 9766.0,
       "cia": "LATAM",
       "escalas": 1
     }
@@ -569,6 +659,12 @@
       "preco": 7222.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7348.0,
+      "cia": "LATAM",
+      "escalas": 0
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -589,6 +685,12 @@
       "preco": 6926.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 7047.0,
+      "cia": "LATAM",
+      "escalas": 1
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -607,6 +709,12 @@
     {
       "data_coleta": "2026-12-08 14:13",
       "preco": 10147.0,
+      "cia": "LATAM",
+      "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-09 22:30",
+      "preco": 10476.0,
       "cia": "LATAM",
       "escalas": 1
     }
