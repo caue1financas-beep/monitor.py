@@ -41,6 +41,14 @@
       "preco": 7213.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7107.0,
+      "cia": "LATAM",
+      "escalas": 0,
+      "voos": "LA 763",
+      "horario_ida": "18:00 - 21:20"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -85,6 +93,14 @@
       "preco": 7378.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7270.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 8118 / LA 401",
+      "horario_ida": "08:20 - 14:28"
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -129,6 +145,14 @@
       "preco": 9122.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 8995.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3080 / LA 741",
+      "horario_ida": "08:35 - 14:05"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-17_Direto": [
@@ -191,6 +215,14 @@
       "preco": 7047.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 6943.0,
+      "cia": "LATAM",
+      "escalas": 0,
+      "voos": "LA 763",
+      "horario_ida": "18:00 - 21:20"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -253,6 +285,14 @@
       "preco": 7213.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7107.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 8118 / LA 401",
+      "horario_ida": "08:20 - 14:28"
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -315,6 +355,14 @@
       "preco": 9832.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 9694.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3080 / LA 741",
+      "horario_ida": "08:35 - 14:05"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Direto": [
@@ -347,6 +395,14 @@
       "preco": 7348.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7240.0,
+      "cia": "LATAM",
+      "escalas": 0,
+      "voos": "LA 715",
+      "horario_ida": "07:10 - 10:25"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -379,6 +435,14 @@
       "preco": 7213.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7107.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 1306 / LA 1305",
+      "horario_ida": "15:55 - 21:40"
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -411,6 +475,14 @@
       "preco": 9122.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 8995.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3702 / LA 743",
+      "horario_ida": "14:10 - 21:55"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-17_Direto": [
@@ -665,6 +737,14 @@
       "preco": 7348.0,
       "cia": "LATAM",
       "escalas": 0
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 7240.0,
+      "cia": "LATAM",
+      "escalas": 0,
+      "voos": "LA 755",
+      "horario_ida": "23:00 - 02:20"
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -691,6 +771,14 @@
       "preco": 7047.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 6943.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 1306 / LA 1305",
+      "horario_ida": "15:55 - 21:40"
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -717,6 +805,14 @@
       "preco": 10476.0,
       "cia": "LATAM",
       "escalas": 1
+    },
+    {
+      "data_coleta": "2026-12-10 13:00",
+      "preco": 10327.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3062 / LA 781",
+      "horario_ida": "12:00 - 21:30"
     }
   ]
 }
