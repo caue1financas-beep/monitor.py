@@ -3,11 +3,11 @@ name: Monitor Passagens SP-SCL
 on:
   workflow_dispatch:
   schedule:
-    # Roda todos os dias às 09:00 UTC (06:00 BRT)
-    - cron: '0 9 * * *'
+    # Roda todos os dias às 09:17 UTC (06:17 BRT - foge do congestionamento de horário cheio)
+    - cron: '17 9 * * *'
 
 permissions:
-  contents: write          # necessário para salvar o historico_precos.json
+  contents: write # necessário para salvar o historico_precos.json
 
 jobs:
   checar-precos:
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add historico_precos.json ultimo_preco.json
+          git add historico_precos.json
           git diff --staged --quiet || git commit -m "Atualiza historico_precos.json"
           git push
