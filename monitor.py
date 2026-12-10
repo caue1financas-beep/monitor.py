@@ -58,18 +58,84 @@ def consultar_serpapi(params: dict, tentativas: int = 3) -> dict:
   raise ultimo_erro
 
 
+def extrair_detalhes_voo(voo: dict) -> dict:
+  """Extrai horários, números de voo e conexões do objeto retornado pela SerpApi."""
+  trechos = voo.get("flights", [])
+  if not trechos:
+    return {
+        "origem": "GRU/CGH",
+        "cia": "Não informada",
+        "escalas": 0,
+        "hora_saida": "N/D",
+        "hora_chegada": "N/D",
+        "voos_codigos": "",
+        "resumo_trechos": "Horários não informados",
+    }
+
+  primeiro = trechos[0]
+  ultimo = trechos[-1]
+
+  origem = primeiro.get("departure_airport", {}).get("id", "GRU/CGH")
+  cia = primeiro.get("airline", "N/A")
+  escalas = max(0, len(trechos) - 1)
+
+  # Formato da SerpApi costuma ser "YYYY-MM-DD HH:MM"
+  saida_raw = primeiro.get("departure_airport", {}).get("time", "")
+  chegada_raw = ultimo.get("arrival_airport", {}).get("time", "")
+
+  hora_saida = saida_raw.split(" ")[-1] if " " in saida_raw else saida_raw
+  hora_chegada = (
+      chegada_raw.split(" ")[-1] if " " in chegada_raw else chegada_raw
+  )
+
+  codigos = [t.get("flight_number", "") for t in trechos if t.get("flight_number")]
+  voos_str = " / ".join(codigos) if codigos else "N/D"
+
+  detalhes_lista = []
+  for t in trechos:
+    dep_id = t.get("departure_airport", {}).get("id", "")
+    dep_t = t.get("departure_airport", {}).get("time", "").split(" ")[-1]
+    arr_id = t.get("arrival_airport", {}).get("id", "")
+    arr_t = t.get("arrival_airport", {}).get("time", "").split(" ")[-1]
+    num = t.get("flight_number", "")
+    detalhes_lista.append(f"{dep_id} ({dep_t}) → {arr_id} ({arr_t}) [{num}]")
+
+  return {
+      "origem": origem,
+      "cia": cia,
+      "escalas": escalas,
+      "hora_saida": hora_saida or "N/D",
+      "hora_chegada": hora_chegada or "N/D",
+      "voos_codigos": voos_str,
+      "resumo_trechos": " | ".join(detalhes_lista),
+  }
+
+
 def gerar_link_google_flights(
     origem: str,
     destino: str,
     ida: str,
     volta: str,
+    cia: str = "",
+    hora_saida: str = "",
     apenas_direto: bool = False,
 ) -> str:
-  """Gera um link clicável direto para o Google Flights sem erro 404."""
+  """Gera um link clicável direto para o Google Flights com data, cia, horário e passageiros."""
   filtro_direto = " nonstop" if apenas_direto else ""
+  filtro_cia = f" on {cia}" if cia and cia not in ("N/A", "Não informada") else ""
+  filtro_hora = ""
+  if hora_saida and ":" in hora_saida:
+    hora_int = int(hora_saida.split(":")[0])
+    if 5 <= hora_int < 12:
+      filtro_hora = " morning"
+    elif 12 <= hora_int < 18:
+      filtro_hora = " afternoon"
+    else:
+      filtro_hora = " evening"
+
   consulta = (
-      f"Flights to {destino} from {origem} on {ida} through"
-      f" {volta}{filtro_direto} for {ADULTOS} adults {CRIANCAS} child"
+      f"Flights from {origem} to {destino} on {ida} returning {volta}"
+      f"{filtro_cia}{filtro_direto}{filtro_hora} for {ADULTOS} adults {CRIANCAS} child"
   )
   return f"https://www.google.com/travel/flights?q={quote(consulta)}&curr=BRL&hl=pt-BR"
 
@@ -106,14 +172,6 @@ def analisar_tendencia(registros: list[dict], preco_atual: float) -> str:
 
 def formatar_data_br(data_iso: str) -> str:
   return datetime.strptime(data_iso, "%Y-%m-%d").strftime("%d/%m/%Y")
-
-
-def extrair_aeroporto_origem(voo: dict) -> str:
-  """Identifica se o voo específico saiu de GRU ou CGH."""
-  trechos = voo.get("flights", [])
-  if trechos:
-    return trechos[0].get("departure_airport", {}).get("id", "GRU/CGH")
-  return "GRU/CGH"
 
 
 def main() -> None:
@@ -154,6 +212,9 @@ def main() -> None:
         print(f"Falha ao consultar {ida} a {volta}: {e}")
         continue
 
+      url_serpapi_nativa = dados.get("search_metadata", {}).get(
+          "google_flights_url", ""
+      )
       todos_voos = (dados.get("best_flights") or []) + (
           dados.get("other_flights") or []
       )
@@ -166,7 +227,7 @@ def main() -> None:
         voos_aeroporto = [
             v
             for v in voos_validos
-            if extrair_aeroporto_origem(v) == origem_filtro
+            if extrair_detalhes_voo(v)["origem"] == origem_filtro
         ]
         if not voos_aeroporto:
           continue
@@ -187,11 +248,7 @@ def main() -> None:
 
           melhor_voo = min(lista_voos, key=lambda v: float(v["price"]))
           preco = float(melhor_voo["price"])
-          trechos = melhor_voo.get("flights", [])
-          cia = (
-              trechos[0].get("airline", "N/A") if trechos else "Não informada"
-          )
-          escalas = max(0, len(trechos) - 1)
+          detalhes = extrair_detalhes_voo(melhor_voo)
 
           chave_rota = f"{origem_filtro}_{DESTINO}_{ida}_{volta}_{categoria}"
           registros_anteriores = historico.get(chave_rota, [])
@@ -206,8 +263,10 @@ def main() -> None:
           registros_anteriores.append({
               "data_coleta": agora_str,
               "preco": preco,
-              "cia": cia,
-              "escalas": escalas,
+              "cia": detalhes["cia"],
+              "escalas": detalhes["escalas"],
+              "voos": detalhes["voos_codigos"],
+              "horario_ida": f"{detalhes['hora_saida']} - {detalhes['hora_chegada']}",
           })
           historico[chave_rota] = registros_anteriores
 
@@ -219,8 +278,13 @@ def main() -> None:
               "categoria": categoria,
               "preco": preco,
               "ultimo_preco": ultimo_preco,
-              "cia": cia,
-              "escalas": escalas,
+              "cia": detalhes["cia"],
+              "escalas": detalhes["escalas"],
+              "hora_saida": detalhes["hora_saida"],
+              "hora_chegada": detalhes["hora_chegada"],
+              "voos_codigos": detalhes["voos_codigos"],
+              "resumo_trechos": detalhes["resumo_trechos"],
+              "url_serpapi": url_serpapi_nativa,
               "tendencia": tendencia,
           })
 
@@ -253,16 +317,18 @@ def main() -> None:
 
   atingiu_alvo = campeao_geral["preco"] <= PRECO_ALVO
 
-  # 3. Gera link funcional direto para o Google Flights
+  # 3. Gera link filtrado com aeroporto, datas, cia aérea, turno do horário e passageiros
   link_compra = gerar_link_google_flights(
       origem=campeao_geral["origem"],
       destino=DESTINO,
       ida=campeao_geral["ida"],
       volta=campeao_geral["volta"],
+      cia=campeao_geral["cia"],
+      hora_saida=campeao_geral["hora_saida"],
       apenas_direto=(campeao_geral["categoria"] == "Direto"),
   )
 
-  # 4. Formatação da mensagem com variação diária (queda, alta ou estabilidade)
+  # 4. Formatação da mensagem com horários exatos e variação diária
   diff_texto = ""
   if campeao_geral["ultimo_preco"] is not None:
     diff = campeao_geral["preco"] - campeao_geral["ultimo_preco"]
@@ -289,14 +355,16 @@ def main() -> None:
   if melhor_direto:
     bloco_comparativo += (
         f"• <b>Melhor Direto:</b> R$ {melhor_direto['preco']:,.2f}"
-        f" ({melhor_direto['origem']}, {formatar_data_br(melhor_direto['ida'])} a"
-        f" {formatar_data_br(melhor_direto['volta'])} - {melhor_direto['cia']})\n"
+        f" ({melhor_direto['origem']}, {formatar_data_br(melhor_direto['ida'])} às"
+        f" {melhor_direto['hora_saida']} → volta {formatar_data_br(melhor_direto['volta'])} -"
+        f" {melhor_direto['cia']})\n"
     )
   if melhor_conexao:
     bloco_comparativo += (
         f"• <b>Melhor c/ Conexão:</b> R$ {melhor_conexao['preco']:,.2f}"
-        f" ({melhor_conexao['origem']}, {formatar_data_br(melhor_conexao['ida'])} a"
-        f" {formatar_data_br(melhor_conexao['volta'])} - {melhor_conexao['cia']})\n"
+        f" ({melhor_conexao['origem']}, {formatar_data_br(melhor_conexao['ida'])} às"
+        f" {melhor_conexao['hora_saida']} → volta {formatar_data_br(melhor_conexao['volta'])} -"
+        f" {melhor_conexao['cia']})\n"
     )
   if melhor_gru or melhor_cgh:
     txt_gru = f"R$ {melhor_gru['preco']:,.2f}" if melhor_gru else "N/D"
@@ -309,6 +377,12 @@ def main() -> None:
       else f"✈️ <b>Resumo Diário: SP → Santiago ({DESTINO})</b>"
   )
 
+  link_exato_api = (
+      f'\n🌐 <a href="{campeao_geral["url_serpapi"]}">Ver busca original exata</a>'
+      if campeao_geral["url_serpapi"]
+      else ""
+  )
+
   mensagem = (
       f"{cabecalho}\n"
       f"👨‍👩‍👧 <b>{ADULTOS} adultos + {CRIANCAS} criança ({IDADE_CRIANCAS} anos)</b>"
@@ -316,15 +390,17 @@ def main() -> None:
       "✅ <i>Dias 14 e 15/08/2027 garantidos em Santiago</i>\n\n"
       "🏆 <b>MELHOR OFERTA DO DIA:</b>\n"
       f"🛫 Aeroporto: <b>{campeao_geral['origem']} → {DESTINO}</b>\n"
-      f"📅 Ida: <b>{formatar_data_br(campeao_geral['ida'])}</b> | Volta:"
-      f" <b>{formatar_data_br(campeao_geral['volta'])}</b>\n"
+      f"📅 Ida: <b>{formatar_data_br(campeao_geral['ida'])}</b> ({campeao_geral['hora_saida']} → {campeao_geral['hora_chegada']})\n"
+      f"📅 Volta: <b>{formatar_data_br(campeao_geral['volta'])}</b>\n"
+      f"✈️ Voo(s) Ida: <b>{campeao_geral['resumo_trechos']}</b>\n"
       f"💰 Total (3 pax): <b>R$ {campeao_geral['preco']:,.2f}</b>{diff_texto}\n"
       f"🏢 Cia: {campeao_geral['cia']} ({campeao_geral['categoria']})\n"
       f"📈 Tendência: {campeao_geral['tendencia']}\n"
       f"🛒 Onde comprar: <b>{campeao_geral['cia']} / Google Flights</b>"
       f"{status_alvo}\n"
       f"{bloco_comparativo}\n"
-      f'🔗 <a href="{link_compra}">Abrir oferta no Google Flights</a>'
+      f'🔗 <a href="{link_compra}">Comprar esta oferta (Datas + Cia + Horário)</a>'
+      f"{link_exato_api}"
   )
 
   enviar_telegram(mensagem)
