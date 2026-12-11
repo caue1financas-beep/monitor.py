@@ -22,15 +22,15 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependências
-        run: |
-          pip install requests playwright
-          playwright install chromium --with-deps
+        run: pip install requests
 
       - name: Rodar monitor
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
+          AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
         run: python monitor.py
 
       - name: Salvar histórico de preços no repositório
