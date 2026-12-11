@@ -2,9 +2,18 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import time
 from urllib.parse import quote
 import requests
+
+# Tenta importar o Playwright (opcional, caso ainda não esteja instalado)
+try:
+  from playwright.sync_api import sync_playwright
+
+  PLAYWRIGHT_DISPONIVEL = True
+except ImportError:
+  PLAYWRIGHT_DISPONIVEL = False
 
 # --- CONFIGURAÇÕES OTIMIZADAS PARA PLANO GRATUITO (250 buscas/mês) ---
 ORIGENS_BUSCA = "GRU,CGH"
@@ -58,6 +67,73 @@ def consultar_serpapi(params: dict, tentativas: int = 3) -> dict:
   raise ultimo_erro
 
 
+def gerar_link_vaidepromo(
+    origem: str, destino: str, ida: str, volta: str
+) -> str:
+  """Gera a URL direta de busca no Vai de Promo."""
+  # Formato padrão da rota de busca do Vai de Promo: /passagens-aereas/pesquisa/ORIGEM/DESTINO/IDA/VOLTA/ADULTOS/CRIANCAS/BEBES
+  return (
+      f"https://www.vaidepromo.com.br/passagens-aereas/pesquisa/"
+      f"{origem}/{destino}/{ida}/{volta}/{ADULTOS}/{CRIANCAS}/0"
+  )
+
+
+def consultar_vaidepromo(
+    origem: str, destino: str, ida: str, volta: str
+) -> dict | None:
+  """Tenta extrair o menor preço total no Vai de Promo usando navegador headless."""
+  url = gerar_link_vaidepromo(origem, destino, ida, volta)
+  if not PLAYWRIGHT_DISPONIVEL:
+    return {"preco": None, "url": url, "status": "Playwright não instalado"}
+
+  try:
+    with sync_playwright() as p:
+      browser = p.chromium.launch(
+          headless=True,
+          args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+      )
+      context = browser.new_context(
+          user_agent=(
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+          ),
+          viewport={"width": 1366, "height": 768},
+          locale="pt-BR",
+      )
+      page = context.new_page()
+      page.goto(url, wait_until="domcontentloaded", timeout=45000)
+
+      # Aguarda os cards de voo renderizarem (até 25 segundos)
+      page.wait_for_timeout(18000)
+      texto_pagina = page.inner_text("body")
+      browser.close()
+
+      # Captura valores em Reais na tela (ex: R$ 4.890,00 ou R$ 5.120)
+      valores_encontrados = re.findall(
+          r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)", texto_pagina
+      )
+      precos_validos = []
+      for val_str in valores_encontrados:
+        num = float(val_str.replace(".", "").replace(",", "."))
+        # Filtra valores plausíveis para o total de 3 passageiros internacionais (evita taxas isoladas)
+        if 2000.0 <= num <= 25000.0:
+          precos_validos.append(num)
+
+      if precos_validos:
+        return {
+            "preco": min(precos_validos),
+            "url": url,
+            "status": "OK",
+        }
+      return {
+          "preco": None,
+          "url": url,
+          "status": "Sem valores capturados (possível bloqueio/carregamento)",
+      }
+  except Exception as e:
+    return {"preco": None, "url": url, "status": f"Erro: {e}"}
+
+
 def extrair_detalhes_voo(voo: dict) -> dict:
   """Extrai horários, números de voo e conexões do objeto retornado pela SerpApi."""
   trechos = voo.get("flights", [])
@@ -79,7 +155,6 @@ def extrair_detalhes_voo(voo: dict) -> dict:
   cia = primeiro.get("airline", "N/A")
   escalas = max(0, len(trechos) - 1)
 
-  # Formato da SerpApi costuma ser "YYYY-MM-DD HH:MM"
   saida_raw = primeiro.get("departure_airport", {}).get("time", "")
   chegada_raw = ultimo.get("arrival_airport", {}).get("time", "")
 
@@ -88,7 +163,9 @@ def extrair_detalhes_voo(voo: dict) -> dict:
       chegada_raw.split(" ")[-1] if " " in chegada_raw else chegada_raw
   )
 
-  codigos = [t.get("flight_number", "") for t in trechos if t.get("flight_number")]
+  codigos = [
+      t.get("flight_number", "") for t in trechos if t.get("flight_number")
+  ]
   voos_str = " / ".join(codigos) if codigos else "N/D"
 
   detalhes_lista = []
@@ -122,7 +199,9 @@ def gerar_link_google_flights(
 ) -> str:
   """Gera um link clicável direto para o Google Flights com data, cia, horário e passageiros."""
   filtro_direto = " nonstop" if apenas_direto else ""
-  filtro_cia = f" on {cia}" if cia and cia not in ("N/A", "Não informada") else ""
+  filtro_cia = (
+      f" on {cia}" if cia and cia not in ("N/A", "Não informada") else ""
+  )
   filtro_hora = ""
   if hora_saida and ":" in hora_saida:
     hora_int = int(hora_saida.split(":")[0])
@@ -135,7 +214,8 @@ def gerar_link_google_flights(
 
   consulta = (
       f"Flights from {origem} to {destino} on {ida} returning {volta}"
-      f"{filtro_cia}{filtro_direto}{filtro_hora} for {ADULTOS} adults {CRIANCAS} child"
+      f"{filtro_cia}{filtro_direto}{filtro_hora} for {ADULTOS} adults"
+      f" {CRIANCAS} child"
   )
   return f"https://www.google.com/travel/flights?q={quote(consulta)}&curr=BRL&hl=pt-BR"
 
@@ -266,7 +346,9 @@ def main() -> None:
               "cia": detalhes["cia"],
               "escalas": detalhes["escalas"],
               "voos": detalhes["voos_codigos"],
-              "horario_ida": f"{detalhes['hora_saida']} - {detalhes['hora_chegada']}",
+              "horario_ida": (
+                  f"{detalhes['hora_saida']} - {detalhes['hora_chegada']}"
+              ),
           })
           historico[chave_rota] = registros_anteriores
 
@@ -294,8 +376,16 @@ def main() -> None:
     print(f"Nenhum voo encontrado. Créditos usados: {creditos_usados}")
     return
 
-  # 2. Campeões da rodada
+  # 2. Campeões da rodada (Google Flights)
   campeao_geral = min(resultados_coletados, key=lambda x: x["preco"])
+
+  # 2.1 Consulta Vai de Promo na mesma combinação campeã (origem/ida/volta) para comparar preço
+  resultado_vdp = consultar_vaidepromo(
+      origem=campeao_geral["origem"],
+      destino=DESTINO,
+      ida=campeao_geral["ida"],
+      volta=campeao_geral["volta"],
+  )
 
   voos_diretos = [
       r for r in resultados_coletados if r["categoria"] == "Direto"
@@ -315,9 +405,13 @@ def main() -> None:
   melhor_gru = min(voos_gru, key=lambda x: x["preco"]) if voos_gru else None
   melhor_cgh = min(voos_cgh, key=lambda x: x["preco"]) if voos_cgh else None
 
-  atingiu_alvo = campeao_geral["preco"] <= PRECO_ALVO
+  menor_preco_rodada = campeao_geral["preco"]
+  if resultado_vdp and resultado_vdp.get("preco"):
+    menor_preco_rodada = min(menor_preco_rodada, resultado_vdp["preco"])
 
-  # 3. Gera link filtrado com aeroporto, datas, cia aérea, turno do horário e passageiros
+  atingiu_alvo = menor_preco_rodada <= PRECO_ALVO
+
+  # 3. Gera links de compra
   link_compra = gerar_link_google_flights(
       origem=campeao_geral["origem"],
       destino=DESTINO,
@@ -328,7 +422,7 @@ def main() -> None:
       apenas_direto=(campeao_geral["categoria"] == "Direto"),
   )
 
-  # 4. Formatação da mensagem com horários exatos e variação diária
+  # 4. Formatação da mensagem
   diff_texto = ""
   if campeao_geral["ultimo_preco"] is not None:
     diff = campeao_geral["preco"] - campeao_geral["ultimo_preco"]
@@ -345,13 +439,34 @@ def main() -> None:
     else:
       diff_texto = " (➖ Mesmo valor da última busca)"
 
+  # Bloco específico do Vai de Promo
+  if resultado_vdp and resultado_vdp.get("preco"):
+    preco_vdp = resultado_vdp["preco"]
+    diff_vdp = preco_vdp - campeao_geral["preco"]
+    comp_vdp = (
+        f"🔥 <b>R$ {abs(diff_vdp):,.2f} mais barato</b> que Google Flights!"
+        if diff_vdp < 0
+        else f"R$ {diff_vdp:,.2f} acima do Google Flights"
+    )
+    bloco_vdp = (
+        f"\n🏷️ <b>Vai de Promo ({campeao_geral['origem']} → {DESTINO}):</b> "
+        f"<b>R$ {preco_vdp:,.2f}</b> ({comp_vdp})\n"
+    )
+  else:
+    motivo = resultado_vdp["status"] if resultado_vdp else "Indisponível"
+    print(f"[Vai de Promo] {motivo}")
+    bloco_vdp = (
+        f"\n🏷️ <b>Vai de Promo:</b> Não foi possível ler o valor"
+        f" automaticamente (verifique no link abaixo)\n"
+    )
+
   status_alvo = (
       "\n🔥 <b>PREÇO-ALVO ATINGIDO!</b>"
       if atingiu_alvo
       else f"\n🎯 Alvo configurado: R$ {PRECO_ALVO:,.2f}"
   )
 
-  bloco_comparativo = "\n📊 <b>Comparativo desta rodada:</b>\n"
+  bloco_comparativo = "\n📊 <b>Comparativo desta rodada (Google Flights):</b>\n"
   if melhor_direto:
     bloco_comparativo += (
         f"• <b>Melhor Direto:</b> R$ {melhor_direto['preco']:,.2f}"
@@ -378,8 +493,14 @@ def main() -> None:
   )
 
   link_exato_api = (
-      f'\n🌐 <a href="{campeao_geral["url_serpapi"]}">Ver busca original exata</a>'
+      f'\n🌐 <a href="{campeao_geral["url_serpapi"]}">Ver busca original no Google Flights</a>'
       if campeao_geral["url_serpapi"]
+      else ""
+  )
+
+  link_vdp_html = (
+      f'\n🎟️ <a href="{resultado_vdp["url"]}">Ver esta mesma data no Vai de Promo</a>'
+      if resultado_vdp and resultado_vdp.get("url")
       else ""
   )
 
@@ -393,20 +514,21 @@ def main() -> None:
       f"📅 Ida: <b>{formatar_data_br(campeao_geral['ida'])}</b> ({campeao_geral['hora_saida']} → {campeao_geral['hora_chegada']})\n"
       f"📅 Volta: <b>{formatar_data_br(campeao_geral['volta'])}</b>\n"
       f"✈️ Voo(s) Ida: <b>{campeao_geral['resumo_trechos']}</b>\n"
-      f"💰 Total (3 pax): <b>R$ {campeao_geral['preco']:,.2f}</b>{diff_texto}\n"
+      f"💰 Total Google Flights (3 pax): <b>R$ {campeao_geral['preco']:,.2f}</b>{diff_texto}\n"
       f"🏢 Cia: {campeao_geral['cia']} ({campeao_geral['categoria']})\n"
-      f"📈 Tendência: {campeao_geral['tendencia']}\n"
-      f"🛒 Onde comprar: <b>{campeao_geral['cia']} / Google Flights</b>"
+      f"📈 Tendência: {campeao_geral['tendencia']}"
+      f"{bloco_vdp}"
       f"{status_alvo}\n"
       f"{bloco_comparativo}\n"
-      f'🔗 <a href="{link_compra}">Comprar esta oferta (Datas + Cia + Horário)</a>'
+      f'🔗 <a href="{link_compra}">Comprar no Google Flights (Datas + Cia + Horário)</a>'
+      f"{link_vdp_html}"
       f"{link_exato_api}"
   )
 
   enviar_telegram(mensagem)
   print(
       f"[{agora_str}] Resumo enviado! Menor preço: R$"
-      f" {campeao_geral['preco']:,.2f} | Créditos usados: {creditos_usados}"
+      f" {menor_preco_rodada:,.2f} | Créditos usados: {creditos_usados}"
   )
 
 
