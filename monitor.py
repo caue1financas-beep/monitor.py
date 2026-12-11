@@ -70,21 +70,21 @@ def consultar_serpapi(params: dict, tentativas: int = 3) -> dict:
 def gerar_link_vaidepromo(
     origem: str, destino: str, ida: str, volta: str
 ) -> str:
-  """Gera a URL direta de busca no Vai de Promo."""
-  # Formato padrão da rota de busca do Vai de Promo: /passagens-aereas/pesquisa/ORIGEM/DESTINO/IDA/VOLTA/ADULTOS/CRIANCAS/BEBES
-  return (
-      f"https://www.vaidepromo.com.br/passagens-aereas/pesquisa/"
-      f"{origem}/{destino}/{ida}/{volta}/{ADULTOS}/{CRIANCAS}/0"
-  )
+  """Fallback seguro para a página de passagens aéreas do Vai de Promo."""
+  return "https://www.vaidepromo.com.br/passagens-aereas/"
 
 
 def consultar_vaidepromo(
     origem: str, destino: str, ida: str, volta: str
 ) -> dict | None:
-  """Tenta extrair o menor preço total no Vai de Promo usando navegador headless."""
-  url = gerar_link_vaidepromo(origem, destino, ida, volta)
+  """Abre a home do Vai de Promo, preenche a busca e extrai o preço e o link real."""
+  url_fallback = gerar_link_vaidepromo(origem, destino, ida, volta)
   if not PLAYWRIGHT_DISPONIVEL:
-    return {"preco": None, "url": url, "status": "Playwright não instalado"}
+    return {
+        "preco": None,
+        "url": url_fallback,
+        "status": "Playwright não instalado",
+    }
 
   try:
     with sync_playwright() as p:
@@ -95,43 +95,85 @@ def consultar_vaidepromo(
       context = browser.new_context(
           user_agent=(
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+              "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
           ),
           viewport={"width": 1366, "height": 768},
           locale="pt-BR",
       )
       page = context.new_page()
-      page.goto(url, wait_until="domcontentloaded", timeout=45000)
+      page.goto(
+          "https://www.vaidepromo.com.br/",
+          wait_until="networkidle",
+          timeout=45000,
+      )
+      page.wait_for_timeout(3000)
 
-      # Aguarda os cards de voo renderizarem (até 25 segundos)
+      # 1. Preenche Origem (GRU ou CGH)
+      campo_origem = page.locator("input").nth(0)
+      campo_origem.click()
+      campo_origem.fill(origem)
+      page.wait_for_timeout(1500)
+      page.keyboard.press("ArrowDown")
+      page.keyboard.press("Enter")
+
+      # 2. Preenche Destino (SCL)
+      campo_destino = page.locator("input").nth(1)
+      campo_destino.click()
+      campo_destino.fill(destino)
+      page.wait_for_timeout(1500)
+      page.keyboard.press("ArrowDown")
+      page.keyboard.press("Enter")
+
+      # 3. Preenche Datas (formato DD/MM/AAAA)
+      ida_br = datetime.strptime(ida, "%Y-%m-%d").strftime("%d/%m/%Y")
+      volta_br = datetime.strptime(volta, "%Y-%m-%d").strftime("%d/%m/%Y")
+
+      inputs = page.locator("input")
+      if inputs.count() >= 4:
+        inputs.nth(2).fill(ida_br)
+        inputs.nth(3).fill(volta_br)
+
+      # 4. Clica no botão de buscar voos
+      botao_buscar = page.get_by_role(
+          "button", name=re.compile("Encontrar|Buscar|Pesquisar", re.I)
+      ).first
+      botao_buscar.click()
+
+      # Aguarda o redirecionamento e carregamento dos resultados
       page.wait_for_timeout(18000)
+      url_real = page.url
       texto_pagina = page.inner_text("body")
       browser.close()
 
-      # Captura valores em Reais na tela (ex: R$ 4.890,00 ou R$ 5.120)
+      # 5. Extrai os valores em Reais
       valores_encontrados = re.findall(
           r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)", texto_pagina
       )
       precos_validos = []
       for val_str in valores_encontrados:
         num = float(val_str.replace(".", "").replace(",", "."))
-        # Filtra valores plausíveis para o total de 3 passageiros internacionais (evita taxas isoladas)
         if 2000.0 <= num <= 25000.0:
           precos_validos.append(num)
+
+      url_final = (
+          url_real
+          if url_real != "https://www.vaidepromo.com.br/"
+          else url_fallback
+      )
 
       if precos_validos:
         return {
             "preco": min(precos_validos),
-            "url": url,
+            "url": url_final,
             "status": "OK",
         }
       return {
           "preco": None,
-          "url": url,
-          "status": "Sem valores capturados (possível bloqueio/carregamento)",
+          "url": url_final,
+          "status": "Sem valores capturados na tela",
       }
   except Exception as e:
-    return {"preco": None, "url": url, "status": f"Erro: {e}"}
+    return {"preco": None, "url": url_fallback, "status": f"Erro: {e}"}
 
 
 def extrair_detalhes_voo(voo: dict) -> dict:
@@ -499,7 +541,7 @@ def main() -> None:
   )
 
   link_vdp_html = (
-      f'\n🎟️ <a href="{resultado_vdp["url"]}">Ver esta mesma data no Vai de Promo</a>'
+      f'\n🎟️ <a href="{resultado_vdp["url"]}">Ver no Vai de Promo</a>'
       if resultado_vdp and resultado_vdp.get("url")
       else ""
   )
