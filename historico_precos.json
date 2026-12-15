@@ -129,6 +129,14 @@
       "escalas": 0,
       "voos": "JA 777",
       "horario_ida": "19:20 - 22:49"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 6507.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 609",
+      "horario_ida": "20:15 - 23:45"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -261,6 +269,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 5446.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -389,6 +405,14 @@
     {
       "data_coleta": "2026-12-14 09:10",
       "preco": 9558.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3074 / LA 747",
+      "horario_ida": "20:45 - 08:55"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 9601.0,
       "cia": "LATAM",
       "escalas": 1,
       "voos": "LA 3074 / LA 747",
@@ -527,6 +551,14 @@
       "escalas": 0,
       "voos": "JA 777",
       "horario_ida": "19:20 - 22:49"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 6507.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 609",
+      "horario_ida": "20:15 - 23:45"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -661,6 +693,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 5446.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -795,6 +835,14 @@
       "escalas": 1,
       "voos": "LA 3074 / LA 747",
       "horario_ida": "20:45 - 08:55"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 11730.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3074 / LA 747",
+      "horario_ida": "20:45 - 08:55"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Direto": [
@@ -899,6 +947,14 @@
       "escalas": 0,
       "voos": "LA 715",
       "horario_ida": "07:10 - 10:25"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7630.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 777",
+      "horario_ida": "19:20 - 22:49"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -1003,6 +1059,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 5620.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -1103,6 +1167,14 @@
     {
       "data_coleta": "2026-12-14 09:10",
       "preco": 9558.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3074 / LA 747",
+      "horario_ida": "20:45 - 08:55"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 9601.0,
       "cia": "LATAM",
       "escalas": 1,
       "voos": "LA 3074 / LA 747",
@@ -1229,6 +1301,14 @@
       "escalas": 0,
       "voos": "LA 715",
       "horario_ida": "07:10 - 10:25"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7630.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 777",
+      "horario_ida": "19:20 - 22:49"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-17_Conexão": [
@@ -1351,6 +1431,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 5620.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-17_Conexão": [
@@ -1473,6 +1561,14 @@
       "escalas": 1,
       "voos": "LA 3702 / LA 743",
       "horario_ida": "14:10 - 21:55"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 11730.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 3074 / LA 747",
+      "horario_ida": "20:45 - 08:55"
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-16_Direto": [
@@ -1583,6 +1679,14 @@
     {
       "data_coleta": "2026-12-14 09:10",
       "preco": 7595.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 773",
+      "horario_ida": "10:55 - 14:24"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7630.0,
       "cia": "JetSMART",
       "escalas": 0,
       "voos": "JA 773",
@@ -1701,6 +1805,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7208.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 1306 / LA 1305",
+      "horario_ida": "15:55 - 21:40"
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-16_Conexão": [
@@ -1811,6 +1923,14 @@
     {
       "data_coleta": "2026-12-14 09:10",
       "preco": 10798.0,
+      "cia": "Gol",
+      "escalas": 1,
+      "voos": "G3 1250 / H2 635",
+      "horario_ida": "07:30 - 15:10"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 10847.0,
       "cia": "Gol",
       "escalas": 1,
       "voos": "G3 1250 / H2 635",
@@ -1929,6 +2049,14 @@
       "escalas": 0,
       "voos": "JA 773",
       "horario_ida": "10:55 - 14:24"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7630.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 773",
+      "horario_ida": "10:55 - 14:24"
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -2043,6 +2171,14 @@
       "escalas": 1,
       "voos": "LA 1306 / LA 1305",
       "horario_ida": "15:55 - 21:40"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 7042.0,
+      "cia": "LATAM",
+      "escalas": 1,
+      "voos": "LA 1306 / LA 1305",
+      "horario_ida": "15:55 - 21:40"
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -2153,6 +2289,14 @@
     {
       "data_coleta": "2026-12-14 09:10",
       "preco": 10798.0,
+      "cia": "Gol",
+      "escalas": 1,
+      "voos": "G3 1250 / H2 635",
+      "horario_ida": "07:30 - 15:10"
+    },
+    {
+      "data_coleta": "2026-12-15 06:34",
+      "preco": 10847.0,
       "cia": "Gol",
       "escalas": 1,
       "voos": "G3 1250 / H2 635",
