@@ -281,6 +281,14 @@
       "escalas": 0,
       "voos": "H2 609",
       "horario_ida": "20:15 - 23:45"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 6408.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 609",
+      "horario_ida": "20:15 - 23:45"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -565,6 +573,14 @@
       "escalas": 1,
       "voos": "AR 1253 / AR 1280",
       "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5364.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-11_2027-08-16_Conexão": [
@@ -844,6 +860,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 5649.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1450 / AR 1269 / AR 1280",
+      "horario_ida": "19:00 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 5649.0,
       "cia": "Gol",
       "escalas": 2,
@@ -1159,6 +1183,14 @@
       "escalas": 0,
       "voos": "H2 609",
       "horario_ida": "20:15 - 23:45"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 6408.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 609",
+      "horario_ida": "20:15 - 23:45"
     }
   ],
   "GRU_SCL_2027-08-11_2027-08-17_Conexão": [
@@ -1464,6 +1496,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 5364.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 5364.0,
       "cia": "Aerolineas Argentinas",
       "escalas": 1,
@@ -1779,6 +1819,14 @@
       "escalas": 2,
       "voos": "G3 1450 / AR 1269 / AR 1280",
       "horario_ida": "19:00 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5820.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1450 / AR 1269 / AR 1280",
+      "horario_ida": "19:00 - 08:25"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-16_Direto": [
@@ -2030,6 +2078,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 6935.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 777",
+      "horario_ida": "19:20 - 22:49"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 6935.0,
       "cia": "JetSMART",
       "escalas": 0,
@@ -2291,6 +2347,14 @@
       "escalas": 1,
       "voos": "AR 1253 / AR 1280",
       "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5534.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-12_2027-08-16_Conexão": [
@@ -2542,6 +2606,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 5649.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1444 / AR 1263 / AR 1286",
+      "horario_ida": "06:00 - 19:45"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 5649.0,
       "cia": "Gol",
       "escalas": 2,
@@ -2845,6 +2917,14 @@
       "escalas": 0,
       "voos": "JA 777",
       "horario_ida": "19:20 - 22:49"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 6935.0,
+      "cia": "JetSMART",
+      "escalas": 0,
+      "voos": "JA 777",
+      "horario_ida": "19:20 - 22:49"
     }
   ],
   "GRU_SCL_2027-08-12_2027-08-17_Conexão": [
@@ -3138,6 +3218,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 5534.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 5534.0,
       "cia": "Aerolineas Argentinas",
       "escalas": 1,
@@ -3441,6 +3529,14 @@
       "escalas": 2,
       "voos": "G3 1444 / AR 1263 / AR 1286",
       "horario_ida": "06:00 - 19:45"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5820.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1444 / AR 1263 / AR 1286",
+      "horario_ida": "06:00 - 19:45"
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-16_Direto": [
@@ -3718,6 +3814,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 6408.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 605",
+      "horario_ida": "03:25 - 06:55"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 6408.0,
       "cia": "Sky Airline",
       "escalas": 0,
@@ -4005,6 +4109,14 @@
       "escalas": 1,
       "voos": "AR 1253 / AR 1280",
       "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5364.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-16_Conexão": [
@@ -4287,6 +4399,14 @@
       "escalas": 2,
       "voos": "G3 1450 / AR 1271 / AR 1280",
       "horario_ida": "19:00 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5820.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1450 / AR 1271 / AR 1280",
+      "horario_ida": "19:00 - 08:25"
     }
   ],
   "GRU_SCL_2027-08-13_2027-08-17_Direto": [
@@ -4556,6 +4676,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 6408.0,
+      "cia": "Sky Airline",
+      "escalas": 0,
+      "voos": "H2 605",
+      "horario_ida": "03:25 - 06:55"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 6408.0,
       "cia": "Sky Airline",
       "escalas": 0,
@@ -4835,6 +4963,14 @@
       "escalas": 1,
       "voos": "AR 1253 / AR 1280",
       "horario_ida": "21:50 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
+      "preco": 5364.0,
+      "cia": "Aerolineas Argentinas",
+      "escalas": 1,
+      "voos": "AR 1253 / AR 1280",
+      "horario_ida": "21:50 - 08:25"
     }
   ],
   "CGH_SCL_2027-08-13_2027-08-17_Conexão": [
@@ -5104,6 +5240,14 @@
     },
     {
       "data_coleta": "2026-12-25 09:10",
+      "preco": 5996.0,
+      "cia": "Gol",
+      "escalas": 2,
+      "voos": "G3 1450 / AR 1271 / AR 1280",
+      "horario_ida": "19:00 - 08:25"
+    },
+    {
+      "data_coleta": "2026-12-25 16:31",
       "preco": 5996.0,
       "cia": "Gol",
       "escalas": 2,
